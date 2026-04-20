@@ -1,0 +1,5 @@
+{
+  "dias": ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],
+  "usuarios_activos": [120, 145, 160, 155, 190, 210, 95],
+  "sesiones_totales": [200, 230, 275, 260, 310, 340, 150]
+}

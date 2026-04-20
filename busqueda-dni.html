@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Búsqueda Persona - DNI</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #resultado {
+            margin-top: 15px;
+            text-align: left;
+            font-size: 14px;
+            max-height: 200px;
+            overflow: auto;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Búsqueda de Persona por DNI</h2>
+
+        <input type="text" id="dni" maxlength="8" placeholder="Número de dni...">
+        <button onclick="buscar()">Buscar</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        const API_KEY = 'sk_11579.cUUmovZBlBImAr2CYqNKsmhCPMB5yOUl';
+        const PROXY = 'https://corsproxy.io/?';
+
+        function buscar() {
+            const dni = document.getElementById('dni').value.trim();
+            const div = document.getElementById('resultado');
+
+            if (dni.length !== 8 || isNaN(dni)) {
+                div.innerHTML = '<p style="color:red">Ingrese un DNI válido de 8 dígitos.</p>';
+                return;
+            }
+
+            div.innerHTML = 'Buscando...';
+
+            const url = PROXY + encodeURIComponent('https://api.decolecta.com/v1/reniec/dni?numero=' + dni);
+
+            fetch(url, {
+                headers: {
+                    'X-Api-Key': 'TU_API_KEY_AQUI'
+                }
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    div.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(err => {
+                    div.innerHTML = '<p style="color:red">Error: ' + err + '</p>';
+                });
+        }
+    </script>
+
+</body>
+
+</html>

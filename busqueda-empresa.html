@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Búsqueda Empresa - RUC</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 380px;
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #resultado {
+            margin-top: 15px;
+            text-align: left;
+            font-size: 14px;
+            max-height: 300px;
+            overflow: auto;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .campo {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 13px;
+        }
+
+        .campo:last-child {
+            border-bottom: none;
+        }
+
+        .campo .label {
+            color: #666;
+            font-weight: bold;
+            min-width: 130px;
+        }
+
+        .campo .valor {
+            color: #222;
+            text-align: right;
+        }
+
+        .titulo-empresa {
+            font-size: 15px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .estado-activo {
+            color: green;
+            font-weight: bold;
+        }
+
+        .estado-inactivo {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Búsqueda de Empresa por RUC</h2>
+
+        <input type="text" id="ruc" maxlength="11" placeholder="Número de RUC (11 dígitos)...">
+        <button onclick="buscar()">Buscar</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        const API_KEY = 'sk_11579.cUUmovZBlBImAr2CYqNKsmhCPMB5yOUl';
+        const PROXY = 'https://corsproxy.io/?';
+
+        function buscar() {
+            const ruc = document.getElementById('ruc').value.trim();
+            const div = document.getElementById('resultado');
+
+            if (ruc.length !== 11 || isNaN(ruc)) {
+                div.innerHTML = '<p style="color:red">Ingrese un RUC válido de 11 dígitos.</p>';
+                return;
+            }
+
+            div.innerHTML = 'Buscando...';
+
+            const url = PROXY + encodeURIComponent('https://api.decolecta.com/v1/sunat/ruc?numero=' + ruc);
+
+            fetch(url, {
+                headers: {
+                    'X-Api-Key': API_KEY
+                }
+            })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.error || !data.numero) {
+                    div.innerHTML = '<p style="color:red">No se encontró información para este RUC.</p>';
+                    return;
+                }
+
+                const estado = data.estado?.toLowerCase() === 'activo'
+                    ? `<span class="estado-activo">${data.estado}</span>`
+                    : `<span class="estado-inactivo">${data.estado ?? '—'}</span>`;
+
+                div.innerHTML = `
+                    <div class="titulo-empresa">${data.nombre ?? data.razon_social ?? '—'}</div>
+                    <div class="campo"><span class="label">RUC</span><span class="valor">${data.numero ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Tipo</span><span class="valor">${data.tipo ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Estado</span><span class="valor">${estado}</span></div>
+                    <div class="campo"><span class="label">Condición</span><span class="valor">${data.condicion ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Dirección</span><span class="valor">${data.direccion ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Departamento</span><span class="valor">${data.departamento ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Provincia</span><span class="valor">${data.provincia ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Distrito</span><span class="valor">${data.distrito ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Actividad económica</span><span class="valor">${data.actividad_economica ?? data.ciiu ?? '—'}</span></div>
+                    <div class="campo"><span class="label">Fecha inscripción</span><span class="valor">${data.fecha_inscripcion ?? '—'}</span></div>
+                `;
+            })
+            .catch(err => {
+                div.innerHTML = '<p style="color:red">Error: ' + err + '</p>';
+            });
+        }
+
+        document.getElementById('ruc').addEventListener('keydown', e => {
+            if (e.key === 'Enter') buscar();
+        });
+    </script>
+
+</body>
+
+</html>
